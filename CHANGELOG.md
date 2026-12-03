@@ -2,6 +2,12 @@
 
 Newest on top. One entry per change: what, and why if it isn't obvious.
 
+## 2026-12-02: Fix 3, crontab cleanup
+- `system/kiosk-crontab.txt` now matches the live kiosk crontab (screen off 2:00, on 5:00). It used to hold the admin lines, so `deploy --apply` would have dropped the 5 AM screen-on.
+- New `system/admin-crontab.txt` (`frame-sleep` 2:15, `frame-wake` 5:00). Removed a stray screen-off line from the admin crontab, which ran as the wrong user and failed silently.
+- `deploy` now syncs both crontabs and tracks `frame-sleep`, `frame-wake` and `safe-update`.
+
+
 ## 2026-12-02: Fix 1, black screen after the night cycle
 - Cause: at 5 AM the screen app started 2 seconds before the ImmichFrame container. The page loaded with nothing behind it, broke, and never retried, so the screen stayed black all day.
 - Trigger: the 4 AM daily refresh restarted the screen app while everything was stopped for the night (`frame-sleep` at 2:15).

@@ -22,6 +22,9 @@ MAPPINGS=(
   "wifi/wifi-watchdog.sh|/usr/local/bin/wifi-watchdog.sh|0755|none"
   "maintenance/frame-status|/usr/local/bin/frame-status|0755|none"
   "maintenance/deploy|/usr/local/bin/deploy|0755|none"
+  "maintenance/frame-sleep|/usr/local/bin/frame-sleep|0755|none"
+  "maintenance/frame-wake|/usr/local/bin/frame-wake|0755|none"
+  "maintenance/safe-update|/usr/local/bin/safe-update|0755|none"
   "wifi/systemd/kiosk-wrapper.service|/etc/systemd/system/kiosk-wrapper.service|0644|systemd-kiosk-wrapper"
   "wifi/systemd/wifi-portal.service|/etc/systemd/system/wifi-portal.service|0644|systemd-wifi-portal"
   "wifi/systemd/wifi-watchdog.service|/etc/systemd/system/wifi-watchdog.service|0644|systemd"
@@ -63,23 +66,25 @@ for entry in "${MAPPINGS[@]}"; do
   fi
 done
 
-# Check kiosk user crontab
-CRON_SRC="$REPO/system/kiosk-crontab.txt"
-if [ -f "$CRON_SRC" ]; then
-  CUR_CRON=$(sudo crontab -u kiosk -l 2>/dev/null || true)
+
+# Check user crontabs (one repo file per user)
+for CRON_USER in kiosk admin; do
+  CRON_SRC="$REPO/system/${CRON_USER}-crontab.txt"
+  [ -f "$CRON_SRC" ] || continue
+  CUR_CRON=$(sudo crontab -u "$CRON_USER" -l 2>/dev/null || true)
   REPO_CRON=$(cat "$CRON_SRC")
   if [ "$CUR_CRON" != "$REPO_CRON" ]; then
     CHANGED=$((CHANGED + 1))
-    printf "${YELLOW}[DIFF]${NC} system/kiosk-crontab.txt -> crontab -u kiosk\n"
+    printf "${YELLOW}[DIFF]${NC} system/%s-crontab.txt -> crontab -u %s\n" "$CRON_USER" "$CRON_USER"
     diff -u <(printf "%s\n" "$CUR_CRON") "$CRON_SRC" || true
     if [ "$APPLY" -eq 1 ]; then
-      sudo crontab -u kiosk "$CRON_SRC"
-      printf "  ${GREEN}-> Updated kiosk crontab${NC}\n"
+      sudo crontab -u "$CRON_USER" "$CRON_SRC"
+      printf "  ${GREEN}-> Updated %s crontab${NC}\n" "$CRON_USER"
     fi
   else
-    printf "${GREEN}[SYNC]${NC} system/kiosk-crontab.txt\n"
+    printf "${GREEN}[SYNC]${NC} system/%s-crontab.txt\n" "$CRON_USER"
   fi
-fi
+done
 
 # Check fstab line presence
 FSTAB_SRC="$REPO/system/fstab-line.txt"
