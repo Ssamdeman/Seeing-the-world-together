@@ -2,6 +2,13 @@
 
 Newest on top. One entry per change: what, and why if it isn't obvious.
 
+## 2026-12-02: Fix 1, black screen after the night cycle
+- Cause: at 5 AM the screen app started 2 seconds before the ImmichFrame container. The page loaded with nothing behind it, broke, and never retried, so the screen stayed black all day.
+- Trigger: the 4 AM daily refresh restarted the screen app while everything was stopped for the night (`frame-sleep` at 2:15).
+- Fix: `kiosk.service` now waits until Immich, ImmichFrame (9090) and the wrapper (9091) all respond before it starts Chromium.
+- Tested: stopped ImmichFrame and restarted the kiosk, and it waited. Started ImmichFrame, and the photos came back.
+- Still to do: Fix 2 (`frame-wake` owns the morning, remove the 4 AM refresh), Fix 3 (crontab cleanup).
+
 ## 2026-11-23: Overnight drive rest schedule & USB quirk hardening
 - Added `maintenance/frame-sleep` (02:15 AM) and `maintenance/frame-wake` (05:00 AM) to cleanly stop Immich/ImmichFrame after the 02:00 AM DB backup so `/mnt/frame` spins down cleanly overnight and spins up before Docker starts at 05:00 AM
 - Added `usb-storage.quirks=0bc2:231a:u usbcore.autosuspend=-1` to `/boot/firmware/cmdline.txt`
