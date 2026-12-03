@@ -1,0 +1,9 @@
+[Unit]
+Description=Photo frame: start stacks in order, then refresh the screen
+After=docker.service
+RequiresMountsFor=/mnt/frame
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/frame-wake
+TimeoutStartSec=600

@@ -2,6 +2,15 @@
 
 Newest on top. One entry per change: what, and why if it isn't obvious.
 
+## 2026-12-02: Fix 2, sleep/wake as root timers, wake owns the morning
+- `frame-sleep` (02:15) and `frame-wake` (05:00) now run as root through systemd timers instead of the admin crontab. The admin crontab is removed.
+- `frame-wake` order: wake the drive → Immich (wait until ready) → ImmichFrame (wait until ready) → restart the screen. This replaces the daily refresh.
+- Removed `kiosk-refresh.timer` and `kiosk-refresh.service`. The 4 AM refresh restarted the screen while everything was asleep, which triggered the black screen.
+- `frame-wake.timer` has `Persistent=true`: if the Pi was off at 05:00, the wake runs at startup.
+- Fixed 3 silent failures. The old scripts ran screen and systemctl commands as the wrong user and hid the errors. Errors now go to the journal.
+- Screen off/on stays in the kiosk crontab (02:00 / 05:00).
+
+
 ## 2026-12-02: Fix 3, crontab cleanup
 - `system/kiosk-crontab.txt` now matches the live kiosk crontab (screen off 2:00, on 5:00). It used to hold the admin lines, so `deploy --apply` would have dropped the 5 AM screen-on.
 - New `system/admin-crontab.txt` (`frame-sleep` 2:15, `frame-wake` 5:00). Removed a stray screen-off line from the admin crontab, which ran as the wrong user and failed silently.

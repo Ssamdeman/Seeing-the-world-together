@@ -1,2 +1,0 @@
-15 2 * * * /usr/local/bin/frame-sleep
-0 5 * * * /usr/local/bin/frame-wake

@@ -1,0 +1,7 @@
+[Unit]
+Description=Photo frame: stop stacks so the drive can rest
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/frame-sleep

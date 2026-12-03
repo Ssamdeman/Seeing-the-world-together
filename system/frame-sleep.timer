@@ -1,0 +1,8 @@
+[Unit]
+Description=Photo frame: nightly drive rest at 02:15
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+
+[Install]
+WantedBy=timers.target
